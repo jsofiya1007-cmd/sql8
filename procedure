@@ -1,0 +1,73 @@
+1. Write a procedure to get input parameter as student name and output from procedure as student mark.
+
+use piggy;
+CREATE TABLE Students ( 
+student_id INT AUTO_INCREMENT PRIMARY KEY, 
+student_name VARCHAR(100) NOT NULL UNIQUE, 
+student_mark INT NOT NULL ); 
+
+select * from students;
+
+INSERT INTO Students (student_name, student_mark) VALUES 
+('Anita', 85), 
+('Rahul', 92), 
+('Meera', 78);
+
+DELIMITER $$
+
+CREATE PROCEDURE GetStudentMarkByName(
+    IN p_student_name VARCHAR(100),
+    OUT p_student_mark INT
+)
+BEGIN
+   
+    SELECT s.student_mark
+      INTO p_student_mark
+      FROM Students s
+     WHERE s.student_name = p_student_name
+     LIMIT 1;
+END $$
+
+DELIMITER ;
+
+SET @out_mark = NULL;
+CALL GetStudentMarkByName('Rahul', @out_mark);
+SELECT @out_mark AS student_mark;  
+
+2. Write a procedure with inout parameter, input with employeeid and output as salary. Both are in integer data type.
+
+show databases;
+use employee;
+CREATE TABLE Employees (
+  employee_id INT PRIMARY KEY,
+  salary INT NOT NULL
+);
+
+INSERT INTO Employees (employee_id, salary) VALUES
+(101, 55000),
+(102, 62000),
+(103, 48000);
+
+select * from employees;
+
+DELIMITER $$
+CREATE PROCEDURE GetSalaryByEmployeeId_INOUT(
+    INOUT p_value INT
+)
+BEGIN
+    DECLARE v_employee_id INT;
+    SET v_employee_id = p_value;
+
+    SELECT e.salary
+      INTO p_value
+      FROM Employees e
+     WHERE e.employee_id = v_employee_id
+     LIMIT 1;
+END $$
+DELIMITER ;
+SET @emp_or_salary = 102;
+CALL GetSalaryByEmployeeId_INOUT(@emp_or_salary);
+SELECT @emp_or_salary AS salary;
+
+
+
